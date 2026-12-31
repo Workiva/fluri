@@ -136,7 +136,7 @@ class Fluri extends FluriMixin {
 ///       print(req.uri.toString);
 ///       // https://example.com/path/to/resource?limit=10&format=json
 ///     }
-class FluriMixin {
+mixin class FluriMixin {
   /// The underlying [Uri] instance. All other URI mutations use this.
   Uri _uri = Uri.parse('');
 
