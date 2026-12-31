@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.7
+
+- Upgrade to Dart 3. The minimum required Dart SDK version is now 3.13.0, and
+  Dart 2 is no longer supported.
+- Declare `FluriMixin` as a `mixin class` so that it can still be used as a mixin
+  in Dart 3.
+
 ## 2.0.6
 
 - CI tweaks.
