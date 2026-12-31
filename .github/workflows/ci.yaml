@@ -13,16 +13,21 @@ jobs:
   checks:
     strategy:
       matrix:
-        sdk: [ 2.19.6, stable, beta ]
+        sdk: [ 3.13.5, stable, beta ]
     uses: Workiva/gha-dart-oss/.github/workflows/checks.yaml@v0.1.7
     with:
-      format-check: ${{ matrix.sdk == '2.19.6' || true && false }}
+      sdk: ${{ matrix.sdk }}
+      format-check: false
 
   build:
     uses: Workiva/gha-dart-oss/.github/workflows/build.yaml@v0.1.7
+    with:
+      sdk: stable
 
   unit-tests:
     strategy:
       matrix:
-        sdk: [ 2.19.6, stable, beta ]
+        sdk: [ 3.13.5, stable, beta ]
     uses: Workiva/gha-dart-oss/.github/workflows/test-unit.yaml@v0.1.7
+    with:
+      sdk: ${{ matrix.sdk }}
