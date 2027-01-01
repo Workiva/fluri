@@ -218,10 +218,11 @@ mixin class FluriMixin {
   void setQueryParam(String param, dynamic /*String|Iterable<String>*/ value) {
     if (value is! String && value is! Iterable<String>) {
       throw ArgumentError.value(
-          value,
-          'value',
-          'Must be a String or '
-              'Iterable<String>');
+        value,
+        'value',
+        'Must be a String or '
+            'Iterable<String>',
+      );
     }
 
     updateQuery({param: value});
@@ -232,10 +233,12 @@ mixin class FluriMixin {
   /// If there are multiple values with the key of [param], all will be removed.
   /// If there is no query param with the key of [param], this does nothing.
   void removeQueryParam(String param) {
-    _uri = _uri.replace(queryParameters: {
-      for (final key in queryParametersAll.keys)
-        if (key != param) key: List.of(queryParametersAll[key]!),
-    });
+    _uri = _uri.replace(
+      queryParameters: {
+        for (final key in queryParametersAll.keys)
+          if (key != param) key: List.of(queryParametersAll[key]!),
+      },
+    );
   }
 
   /// Update the URI query parameters, merging the given map with the
@@ -251,8 +254,9 @@ mixin class FluriMixin {
   /// [queryParametersToUpdate] will be merged into the existing list of values
   /// for that parameter. Duplicate values will be discarded.
   void updateQuery(
-      Map<String, dynamic /*String|Iterable<String>*/ > queryParametersToUpdate,
-      {bool mergeValues = false}) {
+    Map<String, dynamic /*String|Iterable<String>*/> queryParametersToUpdate, {
+    bool mergeValues = false,
+  }) {
     final newQueryParameters = <String, Set<String>>{};
 
     // Copy the current query param values.
@@ -275,8 +279,10 @@ mixin class FluriMixin {
       } else if (value is Iterable<String>) {
         newQueryParameters[key]!.addAll(value);
       } else {
-        throw ArgumentError('Query parameter "$key" has value "$value" '
-            'which is not a String or an Iterable<String>.');
+        throw ArgumentError(
+          'Query parameter "$key" has value "$value" '
+          'which is not a String or an Iterable<String>.',
+        );
       }
     });
 

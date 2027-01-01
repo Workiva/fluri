@@ -106,33 +106,46 @@ void commonFluriTests(FluriMixin getFluri()) {
 
   group('(multi-value params)', () {
     test('should allow setting the entire URI', () {
-      getFluri().uri =
-          Uri.parse('https://example.org/?limit=5&format=binary&format=text');
+      getFluri().uri = Uri.parse(
+        'https://example.org/?limit=5&format=binary&format=text',
+      );
       expect(
-          getFluri().query,
-          allOf(contains('limit=5'), contains('format=binary'),
-              contains('format=text')));
+        getFluri().query,
+        allOf(
+          contains('limit=5'),
+          contains('format=binary'),
+          contains('format=text'),
+        ),
+      );
       expect(getFluri().queryParametersAll['limit'], unorderedEquals(['5']));
-      expect(getFluri().queryParametersAll['format'],
-          unorderedEquals(['binary', 'text']));
+      expect(
+        getFluri().queryParametersAll['format'],
+        unorderedEquals(['binary', 'text']),
+      );
     });
 
     test('should allow setting the query via a map of query parameters', () {
       getFluri().queryParametersAll = {
         'limit': ['10'],
-        'format': ['json']
+        'format': ['json'],
       };
       getFluri().queryParametersAll = {
         'limit': ['5'],
-        'format': ['binary', 'text']
+        'format': ['binary', 'text'],
       };
       expect(
-          getFluri().query,
-          allOf(contains('limit=5'), contains('format=binary'),
-              contains('format=text')));
+        getFluri().query,
+        allOf(
+          contains('limit=5'),
+          contains('format=binary'),
+          contains('format=text'),
+        ),
+      );
       expect(getFluri().queryParametersAll['limit'], unorderedEquals(['5']));
-      expect(getFluri().queryParametersAll['format'],
-          unorderedEquals(['binary', 'text']));
+      expect(
+        getFluri().queryParametersAll['format'],
+        unorderedEquals(['binary', 'text']),
+      );
     });
 
     test('should allow setting a single query parameter', () {
@@ -140,22 +153,30 @@ void commonFluriTests(FluriMixin getFluri()) {
       getFluri().setQueryParam('format', 'json');
       getFluri().setQueryParam('format', ['binary', 'text']);
       expect(
-          getFluri().query,
-          allOf(contains('limit=5'), contains('format=binary'),
-              contains('format=text')));
+        getFluri().query,
+        allOf(
+          contains('limit=5'),
+          contains('format=binary'),
+          contains('format=text'),
+        ),
+      );
       expect(getFluri().queryParametersAll['limit'], unorderedEquals(['5']));
-      expect(getFluri().queryParametersAll['format'],
-          unorderedEquals(['binary', 'text']));
+      expect(
+        getFluri().queryParametersAll['format'],
+        unorderedEquals(['binary', 'text']),
+      );
     });
 
     test('should allow removing a query parameter', () {
       final fluri = getFluri()
         ..updateQuery({
           'single': 'true',
-          'multi': ['one', 'two']
+          'multi': ['one', 'two'],
         });
-      expect(fluri.queryParametersAll.keys,
-          allOf(contains('single'), contains('multi')));
+      expect(
+        fluri.queryParametersAll.keys,
+        allOf(contains('single'), contains('multi')),
+      );
       fluri.removeQueryParam('multi');
       expect(fluri.queryParametersAll['single'], ['true']);
       expect(fluri.queryParametersAll.keys, isNot(contains('multi')));
@@ -165,74 +186,87 @@ void commonFluriTests(FluriMixin getFluri()) {
 
     test('should do nothing if removing a non-existant query parameter', () {
       expect(
-          (getFluri()..removeQueryParam('none')).queryParameters, isNotEmpty);
+        (getFluri()..removeQueryParam('none')).queryParameters,
+        isNotEmpty,
+      );
     });
 
     test('should allow updating the query parameters ', () {
       getFluri().updateQuery({'limit': '10', 'format': 'json'});
       getFluri().updateQuery({
         'limit': '5',
-        'format': ['binary', 'text']
+        'format': ['binary', 'text'],
       });
       expect(
-          getFluri().query,
-          allOf(contains('limit=5'), contains('format=binary'),
-              contains('format=text')));
+        getFluri().query,
+        allOf(
+          contains('limit=5'),
+          contains('format=binary'),
+          contains('format=text'),
+        ),
+      );
       expect(getFluri().queryParametersAll['limit'], unorderedEquals(['5']));
-      expect(getFluri().queryParametersAll['format'],
-          unorderedEquals(['binary', 'text']));
+      expect(
+        getFluri().queryParametersAll['format'],
+        unorderedEquals(['binary', 'text']),
+      );
+    });
+
+    test('should allow updating the query parameters while preserving existing values', () {
+      getFluri().updateQuery({
+        'limit': '5',
+        'format': ['binary', 'text'],
+      });
+      getFluri().updateQuery({
+        'format': ['json', 'text'],
+      }, mergeValues: true);
+      expect(
+        getFluri().query,
+        allOf(
+          contains('limit=5'),
+          contains('format=binary'),
+          contains('json'),
+          contains('format=text'),
+        ),
+      );
+      expect(getFluri().queryParametersAll['limit'], unorderedEquals(['5']));
+      expect(
+        getFluri().queryParametersAll['format'],
+        unorderedEquals(['binary', 'json', 'text']),
+      );
     });
 
     test(
-        'should allow updating the query parameters while preserving existing values',
-        () {
-      getFluri().updateQuery({
-        'limit': '5',
-        'format': ['binary', 'text']
-      });
-      getFluri().updateQuery({
-        'format': ['json', 'text']
-      }, mergeValues: true);
-      expect(
-          getFluri().query,
-          allOf(contains('limit=5'), contains('format=binary'),
-              contains('json'), contains('format=text')));
-      expect(getFluri().queryParametersAll['limit'], unorderedEquals(['5']));
-      expect(getFluri().queryParametersAll['format'],
-          unorderedEquals(['binary', 'json', 'text']));
-    });
-
-    test('should eliminate duplicate values when updating query parameters',
-        () {
-      expect(
+      'should eliminate duplicate values when updating query parameters',
+      () {
+        expect(
           (getFluri()
                 ..updateQuery({
-                  'dedupe': ['foo', 'bar']
+                  'dedupe': ['foo', 'bar'],
                 })
                 ..updateQuery({
-                  'dedupe': ['foo', 'baz']
+                  'dedupe': ['foo', 'baz'],
                 }, mergeValues: true))
               .queryParametersAll,
-          containsPair('dedupe', ['foo', 'bar', 'baz']));
-      expect(
+          containsPair('dedupe', ['foo', 'bar', 'baz']),
+        );
+        expect(
           (getFluri()
                 ..updateQuery({'dedupe': 'foobaz'})
                 ..updateQuery({'dedupe': 'foobaz'}, mergeValues: true))
               .queryParametersAll,
-          containsPair('dedupe', ['foobaz']));
-    });
+          containsPair('dedupe', ['foobaz']),
+        );
+      },
+    );
 
-    test(
-        'should throw if invalid param value is given when setting a single query parameter',
-        () {
+    test('should throw if invalid param value is given when setting a single query parameter', () {
       expect(() {
         getFluri().setQueryParam('invalid', 10);
       }, throwsArgumentError);
     });
 
-    test(
-        'should throw if invalid param value is given when updating the query parameters',
-        () {
+    test('should throw if invalid param value is given when updating the query parameters', () {
       expect(() {
         getFluri().updateQuery({'invalid': 10});
       }, throwsArgumentError);
@@ -293,17 +327,16 @@ void main() {
     });
 
     test(
-        'should handle multi-value params when constructing from a Uri instance',
-        () {
-      final uri = Uri.parse('https://example.org/?test=a&test=b');
-      final fluri = Fluri.fromUri(uri);
-      expect(fluri.query, allOf(contains('test=a'), contains('test=b')));
-      expect(fluri.queryParametersAll['test'], equals(['a', 'b']));
-    });
+      'should handle multi-value params when constructing from a Uri instance',
+      () {
+        final uri = Uri.parse('https://example.org/?test=a&test=b');
+        final fluri = Fluri.fromUri(uri);
+        expect(fluri.query, allOf(contains('test=a'), contains('test=b')));
+        expect(fluri.queryParametersAll['test'], equals(['a', 'b']));
+      },
+    );
 
-    test(
-        'should handle multi-value params when constructing from another Fluri instance',
-        () {
+    test('should handle multi-value params when constructing from another Fluri instance', () {
       final other = Fluri('https://example.org/?test=a&test=b');
       final fluri = Fluri.from(other);
       expect(fluri.query, allOf(contains('test=a'), contains('test=b')));
